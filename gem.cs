@@ -7,8 +7,11 @@ public class gem : MonoBehaviour
     public char letter = 'A';
     public TMP_Text letterText;
 
-    [Header("Visual Settings")]
-    [Tooltip("Font size of the letter on the falling gem.")]
+    [Header("Speed & Visuals")]
+    [Tooltip("Downward falling speed.")]
+    public float fallSpeed = 3.5f;
+
+    [Tooltip("Font size of the letter on the falling crystal.")]
     public float fontSize = 4.5f;
 
     private Rigidbody rb;
@@ -18,11 +21,34 @@ public class gem : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         if (rb != null)
         {
-            // Keep the gem upright so the letter remains readable to the player
             rb.freezeRotation = true;
+            rb.useGravity = false; // Constant, mathematically controlled fall speed
         }
 
         EnsureTextComponent();
+    }
+
+    private void FixedUpdate()
+    {
+        // Maintain exact downward fall speed
+        if (rb != null)
+        {
+            rb.velocity = new Vector3(0f, -fallSpeed, 0f);
+        }
+        else
+        {
+            transform.position += Vector3.down * (fallSpeed * Time.fixedDeltaTime);
+        }
+
+        // Safety fallback if ground collider missed
+        if (transform.position.y < -7f)
+        {
+            if (GameManager.instance != null)
+            {
+                GameManager.instance.LetterMissed(letter);
+            }
+            Destroy(gameObject);
+        }
     }
 
     private void EnsureTextComponent()
@@ -57,17 +83,27 @@ public class gem : MonoBehaviour
     }
 
     /// <summary>
-    /// Sets the letter carried by this gem and updates the text display.
+    /// Initializes the crystal with its assigned letter and level fall speed.
     /// </summary>
-    public void SetLetter(char newLetter)
+    public void Initialize(char newLetter, float speed)
     {
         letter = char.ToUpper(newLetter);
+        fallSpeed = speed;
+
         EnsureTextComponent();
 
         if (letterText != null)
         {
             letterText.text = letter.ToString();
         }
+    }
+
+    /// <summary>
+    /// Backward-compatible letter setter.
+    /// </summary>
+    public void SetLetter(char newLetter)
+    {
+        Initialize(newLetter, fallSpeed);
     }
 
     private void LateUpdate()

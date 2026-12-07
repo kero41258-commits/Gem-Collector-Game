@@ -2,10 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_EDITOR
-using UnityEditor; // Needed for EditorApplication
+using UnityEditor;
 #endif
 
-public class QuitGame : MonoBehaviour
+public class ExitGameButton : MonoBehaviour
 {
     public void Quit()
     {
@@ -20,3 +20,6 @@ public class QuitGame : MonoBehaviour
         Debug.Log("Game closed");
     }
 }
+
+// Kept for backward compatibility with existing scene button bindings
+public class QuitGame : ExitGameButton { }
